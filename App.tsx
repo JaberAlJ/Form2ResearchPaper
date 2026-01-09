@@ -24,7 +24,8 @@ import {
   Columns,
   Square,
   AlertCircle,
-  Hash
+  Hash,
+  FileCode
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
 import { PaperData, Author, ResearchSection, StyleConfig } from './types';
@@ -173,7 +174,13 @@ const App: React.FC = () => {
             <button onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Import JSON"><Upload className="w-4 h-4" /></button>
             <button onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Export JSON"><FileJson className="w-4 h-4" /></button>
             <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
-            <button onClick={() => printToPdf()} className="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-all shadow-sm">PDF</button>
+            <button onClick={() => exportToHtml(data)} className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 border border-indigo-200 rounded-md text-sm font-medium hover:bg-indigo-50 transition-all" title="Export as standalone HTML file">
+              <FileCode className="w-4 h-4" />
+              <span>HTML</span>
+            </button>
+            <button onClick={() => printToPdf()} className="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-all shadow-sm">
+              PDF
+            </button>
           </div>
         </header>
 

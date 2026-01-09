@@ -13,30 +13,56 @@ export const exportToHtml = (data: PaperData) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${data.title} - Research Paper</title>
   <style>
+    /* IEEE Basic Resets */
     body { 
       margin: 0; 
       padding: 0; 
-      background-color: #f0f2f5; 
+      background-color: #e2e8f0; 
       display: flex; 
       justify-content: center; 
+      font-family: 'Times New Roman', Times, serif;
     }
+
+    #paper-container {
+      background: white;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      margin: 40px auto;
+    }
+
     @media print {
-      body { background-color: white; }
-    }
-    .paper-wrapper {
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
-      margin: 20px auto;
-    }
-    @media print {
-      .paper-wrapper {
-        box-shadow: none;
+      body { 
+        background-color: white !important; 
+        display: block;
+      }
+      #paper-container {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      @page {
         margin: 0;
+        size: A4;
       }
     }
+
+    /* Embedded Component Styles */
+    ${Array.from(container.querySelectorAll('style')).map(s => s.innerHTML).join('\n')}
   </style>
 </head>
 <body>
   ${container.outerHTML}
+  
+  <div style="position: fixed; bottom: 20px; right: 20px; font-family: sans-serif;" class="no-print">
+    <button onclick="window.print()" style="background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+      Print to PDF
+    </button>
+  </div>
+
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
 </body>
 </html>
   `;
@@ -45,7 +71,7 @@ export const exportToHtml = (data: PaperData) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${data.title.substring(0, 30).replace(/\s+/g, '_')}_Paper.html`;
+  link.download = `${data.title.substring(0, 40).replace(/[^a-z0-9]/gi, '_').toLowerCase()}_IEEE_Paper.html`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -58,7 +84,7 @@ export const exportToJson = (data: PaperData) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${data.title.substring(0, 30).replace(/\s+/g, '_')}_PaperData.json`;
+  link.download = `${data.title.substring(0, 40).replace(/[^a-z0-9]/gi, '_').toLowerCase()}_ResearchData.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
