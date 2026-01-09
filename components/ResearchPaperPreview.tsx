@@ -53,6 +53,10 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
     return '';
   };
 
+  // Logic for dynamic author columns
+  const authorCount = authors.length;
+  const authorCols = authorCount === 1 ? 1 : (authorCount === 2 || authorCount === 4 ? 2 : 3);
+
   return (
     <div id="paper-container" className="paper-wrapper">
       <style>{`
@@ -77,17 +81,19 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         }
 
         .author-grid {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 20pt;
+          display: grid;
+          grid-template-columns: repeat(${authorCols}, 1fr);
+          gap: 16pt 24pt;
           margin-bottom: 24pt;
           text-align: center;
+          width: 100%;
         }
 
         .author-block {
-          flex: 0 1 150pt;
           font-size: 11pt;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
         }
 
         .author-name { font-size: 12pt; margin-bottom: 2pt; }
@@ -168,13 +174,17 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         @media print {
           @page { 
             size: A4; 
-            margin: ${style.marginSize}in 0; 
+            /* margin: 0 removes default browser headers and footers */
+            margin: 0; 
           }
           body { margin: 0; }
           .paper-wrapper { 
             box-shadow: none !important; 
             margin: 0 !important; 
             width: 100% !important; 
+            /* Manually restore white space at top and bottom via padding */
+            padding-top: ${style.marginSize}in !important;
+            padding-bottom: ${style.marginSize}in !important;
           }
         }
       `}</style>
