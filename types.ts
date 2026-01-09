@@ -1,0 +1,37 @@
+
+export interface Author {
+  id: string;
+  name: string;
+  dept: string;
+  org: string;
+  location: string;
+  email: string;
+}
+
+export interface ResearchSection {
+  id: string;
+  title: string;
+  content: string;
+  level: 1 | 2 | 3;
+}
+
+export interface StyleConfig {
+  fontFamily: 'Times New Roman' | 'Arial' | 'Helvetica';
+  baseFontSize: number;
+  lineSpacing: number;
+  marginSize: number; // In inches
+  columnLayout: '1-column' | '2-column';
+}
+
+export interface PaperData {
+  title: string;
+  authors: Author[];
+  abstract: string;
+  keywords: string;
+  sections: ResearchSection[];
+  acknowledgment: string;
+  references: string[];
+  style: StyleConfig;
+}
+
+export type SectionField = keyof PaperData;
