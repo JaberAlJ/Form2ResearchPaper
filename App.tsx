@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   FileText, 
@@ -198,7 +197,7 @@ const App: React.FC = () => {
               </div>
             </StyleOption>
             <StyleOption label="Base Font" icon={<AlignLeft className="w-3.5 h-3.5" />}>
-               <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm">
+               <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900">
                   <option value="Times New Roman">Times New Roman</option>
                   <option value="Arial">Arial</option>
                   <option value="Helvetica">Helvetica</option>
@@ -206,7 +205,7 @@ const App: React.FC = () => {
             </StyleOption>
              <StyleOption label="Margin (inches)" icon={<Square className="w-3.5 h-3.5" />}>
               <input type="range" min="0.5" max="1.5" step="0.05" value={data.style.marginSize} onChange={e => updateStyle('marginSize', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
-              <div className="text-center text-xs mt-1">{data.style.marginSize} in</div>
+              <div className="text-center text-xs mt-1 text-slate-600">{data.style.marginSize} in</div>
             </StyleOption>
           </div>
         )}
@@ -248,7 +247,7 @@ const App: React.FC = () => {
                     <InputField label="Section Title" value={section.title} onChange={v => updateSection(section.id, 'title', v)} required />
                     <div className="w-24">
                       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Level</label>
-                      <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="w-full px-2 py-2 bg-white border border-slate-200 rounded-md text-sm outline-none">
+                      <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="w-full px-2 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 outline-none">
                         <option value={1}>Heading 1</option>
                         <option value={2}>Heading 2</option>
                         <option value={3}>Heading 3</option>
@@ -270,7 +269,7 @@ const App: React.FC = () => {
                   <div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">References</label><button onClick={addReference} className="text-[10px] font-bold text-indigo-600 uppercase flex items-center gap-1"><Plus className="w-3 h-3" /> Add Ref</button></div>
                   {data.references.map((ref, idx) => (
                     <div key={idx} className="flex gap-2 group">
-                      <textarea value={ref} onChange={e => updateReference(idx, e.target.value)} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder={`[${idx+1}] Reference details...`} />
+                      <textarea value={ref} onChange={e => updateReference(idx, e.target.value)} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder={`[${idx+1}] Reference details...`} />
                       <button onClick={() => removeReference(idx)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   ))}
