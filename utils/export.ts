@@ -1,4 +1,3 @@
-
 import { PaperData } from '../types';
 
 export const exportToHtml = (data: PaperData) => {
@@ -40,7 +39,7 @@ export const exportToHtml = (data: PaperData) => {
         width: 100% !important;
       }
       @page {
-        margin: 0;
+        margin: ${data.style.marginSize}in 0;
         size: A4;
       }
     }

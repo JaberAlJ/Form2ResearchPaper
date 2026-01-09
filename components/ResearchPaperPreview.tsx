@@ -1,4 +1,3 @@
-
 import React, { Fragment } from 'react';
 import { PaperData, ResearchSection } from '../types';
 
@@ -167,9 +166,16 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         }
 
         @media print {
-          @page { size: A4; margin: 0; }
+          @page { 
+            size: A4; 
+            margin: ${style.marginSize}in 0; 
+          }
           body { margin: 0; }
-          .paper-wrapper { box-shadow: none; margin: 0; width: 100%; }
+          .paper-wrapper { 
+            box-shadow: none !important; 
+            margin: 0 !important; 
+            width: 100% !important; 
+          }
         }
       `}</style>
 
