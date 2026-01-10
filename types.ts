@@ -27,6 +27,7 @@ export interface ResearchSection {
   level: 1 | 2 | 3;
   figures?: Figure[];
   tables?: Table[];
+  bulletPoints?: string[];
 }
 
 export interface StyleConfig {

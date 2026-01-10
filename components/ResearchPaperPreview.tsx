@@ -80,6 +80,17 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         .section-content { margin-bottom: 8pt; text-indent: 1.5em; color: black; }
         .section-content.inline { display: inline; text-indent: 0; }
         
+        .bullet-list {
+          margin: 8pt 0 12pt 1.5em;
+          padding: 0;
+          list-style-type: disc;
+          text-align: justify;
+        }
+        .bullet-item {
+          margin-bottom: 4pt;
+          padding-left: 0.25em;
+        }
+        
         /* IEEE Figure & Table Styles */
         .figure-container { margin: 16pt 0; text-align: center; break-inside: avoid; }
         .figure-img { max-width: 100%; height: auto; display: block; margin: 0 auto 6pt auto; }
@@ -133,6 +144,14 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
             <div className={`section-content ${section.level === 3 ? 'inline' : ''}`}>
               {section.content}
             </div>
+
+            {section.bulletPoints && section.bulletPoints.length > 0 && (
+              <ul className="bullet-list">
+                {section.bulletPoints.map((bullet, bIdx) => (
+                  bullet && <li key={bIdx} className="bullet-item">{bullet}</li>
+                ))}
+              </ul>
+            )}
 
             {/* Render Section Figures */}
             {section.figures?.map(fig => {

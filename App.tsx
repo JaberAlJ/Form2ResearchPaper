@@ -28,7 +28,8 @@ import {
   FileCode,
   ShieldAlert,
   Image as ImageIcon,
-  Table as TableIcon
+  Table as TableIcon,
+  List
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
 import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table } from './types';
@@ -135,7 +136,7 @@ const App: React.FC = () => {
 
   const addSection = () => {
     const newId = Math.random().toString(36).substr(2, 9);
-    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1, figures: [], tables: [] };
+    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1, figures: [], tables: [], bulletPoints: [] };
     setData(prev => ({ ...prev, sections: [...prev.sections, newSection] }));
     updateError(`section-${newId}-title`, 'Section title is required');
   };
@@ -205,6 +206,36 @@ const App: React.FC = () => {
       sections: prev.sections.map(s => s.id === sectionId ? {
         ...s,
         tables: s.tables?.filter(t => t.id !== tabId)
+      } : s)
+    }));
+  };
+
+  const addBulletToSection = (sectionId: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? { 
+        ...s, 
+        bulletPoints: [...(s.bulletPoints || []), ''] 
+      } : s)
+    }));
+  };
+
+  const updateBulletInSection = (sectionId: string, index: number, value: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        bulletPoints: s.bulletPoints?.map((b, i) => i === index ? value : b)
+      } : s)
+    }));
+  };
+
+  const removeBulletFromSection = (sectionId: string, index: number) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        bulletPoints: s.bulletPoints?.filter((_, i) => i !== index)
       } : s)
     }));
   };
@@ -358,6 +389,35 @@ const App: React.FC = () => {
                   </div>
                   <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Content..." />
                   
+                  {/* Bullet Points Management */}
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bullet Points</span>
+                      <button 
+                        onClick={() => addBulletToSection(section.id)}
+                        className="flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 font-bold text-[10px] uppercase transition-colors"
+                      >
+                        <Plus className="w-3 h-3" /> Add Bullet
+                      </button>
+                    </div>
+                    {section.bulletPoints?.map((bullet, bIdx) => (
+                      <div key={bIdx} className="flex gap-2 items-start">
+                        <textarea 
+                          value={bullet} 
+                          onChange={e => updateBulletInSection(section.id, bIdx, e.target.value)} 
+                          className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                          placeholder="List item..."
+                        />
+                        <button 
+                          onClick={() => removeBulletFromSection(section.id, bIdx)}
+                          className="p-2 text-slate-300 hover:text-red-500 transition-colors mt-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
                   {/* Attachments UI */}
                   <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
                     <div className="flex items-center justify-between">
