@@ -26,13 +26,15 @@ import {
   AlertCircle,
   Hash,
   FileCode,
-  ShieldAlert
+  ShieldAlert,
+  Image as ImageIcon,
+  Table as TableIcon
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
-import { PaperData, Author, ResearchSection, StyleConfig } from './types';
+import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table } from './types';
 import ResearchPaperPreview from './components/ResearchPaperPreview';
 import { exportToHtml, exportToJson, printToPdf } from './utils/export';
-import { InputField } from './components/ui/FormFields';
+import { InputField, ImageUploader, TableEditor } from './components/ui/FormFields';
 import { FormSection, EntryWrapper } from './components/ui/Containers';
 import { StyleOption } from './components/ui/StyleOption';
 
@@ -70,7 +72,7 @@ const App: React.FC = () => {
   }, [activeTab, data]);
 
   const validateEmail = (email: string) => {
-    if (!email) return true; // Optional field
+    if (!email) return true;
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
@@ -90,11 +92,6 @@ const App: React.FC = () => {
       else if (value.length < 10) updateError('title', 'Title is too short');
       else updateError('title', null);
     }
-    if (field === 'abstract' && !value.trim()) {
-      updateError('abstract', 'Abstract is required for academic papers');
-    } else {
-      updateError('abstract', null);
-    }
   };
 
   const updateStyle = (field: keyof StyleConfig, value: any) => {
@@ -113,10 +110,8 @@ const App: React.FC = () => {
       ...prev,
       authors: prev.authors.map(a => a.id === id ? { ...a, [field]: value } : a)
     }));
-    
     if (field === 'name') {
       if (!value.trim()) updateError(`author-${id}-name`, 'Name is required');
-      // Fix: corrected malformed template literal (mismatched backtick/single-quote)
       else updateError(`author-${id}-name`, null);
     }
     if (field === 'email') {
@@ -127,9 +122,6 @@ const App: React.FC = () => {
 
   const removeAuthor = (id: string) => {
     setData(prev => ({ ...prev, authors: prev.authors.filter(a => a.id !== id) }));
-    Object.keys(errors).forEach(key => {
-      if (key.startsWith(`author-${id}`)) updateError(key, null);
-    });
   };
 
   const moveAuthor = (index: number, direction: 'up' | 'down') => {
@@ -143,7 +135,7 @@ const App: React.FC = () => {
 
   const addSection = () => {
     const newId = Math.random().toString(36).substr(2, 9);
-    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1 };
+    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1, figures: [], tables: [] };
     setData(prev => ({ ...prev, sections: [...prev.sections, newSection] }));
     updateError(`section-${newId}-title`, 'Section title is required');
   };
@@ -153,17 +145,72 @@ const App: React.FC = () => {
       ...prev,
       sections: prev.sections.map(s => s.id === id ? { ...s, [field]: value } : s)
     }));
-    if (field === 'title') {
+    if (field === 'title' && typeof value === 'string') {
       if (!value.trim()) updateError(`section-${id}-title`, 'Title is required');
       else updateError(`section-${id}-title`, null);
     }
   };
 
+  const addFigureToSection = (sectionId: string) => {
+    const figId = Math.random().toString(36).substr(2, 5);
+    const newFig: Figure = { id: figId, imageData: '', caption: '' };
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? { ...s, figures: [...(s.figures || []), newFig] } : s)
+    }));
+  };
+
+  const updateFigureInSection = (sectionId: string, figId: string, field: keyof Figure, value: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        figures: s.figures?.map(f => f.id === figId ? { ...f, [field]: value } : f)
+      } : s)
+    }));
+  };
+
+  const removeFigureFromSection = (sectionId: string, figId: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        figures: s.figures?.filter(f => f.id !== figId)
+      } : s)
+    }));
+  };
+
+  const addTableToSection = (sectionId: string) => {
+    const tabId = Math.random().toString(36).substr(2, 5);
+    const newTable: Table = { id: tabId, rows: [['Header 1', 'Header 2', 'Header 3'], ['', '', '']], caption: '' };
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? { ...s, tables: [...(s.tables || []), newTable] } : s)
+    }));
+  };
+
+  const updateTableInSection = (sectionId: string, tabId: string, field: keyof Table, value: any) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        tables: s.tables?.map(t => t.id === tabId ? { ...t, [field]: value } : t)
+      } : s)
+    }));
+  };
+
+  const removeTableFromSection = (sectionId: string, tabId: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        tables: s.tables?.filter(t => t.id !== tabId)
+      } : s)
+    }));
+  };
+
   const removeSection = (id: string) => {
     setData(prev => ({ ...prev, sections: prev.sections.filter(s => s.id !== id) }));
-    Object.keys(errors).forEach(key => {
-      if (key.startsWith(`section-${id}`)) updateError(key, null);
-    });
   };
 
   const moveSection = (index: number, direction: 'up' | 'down') => {
@@ -175,46 +222,19 @@ const App: React.FC = () => {
     }
   };
 
-  const addReference = () => {
-    setData(prev => ({ ...prev, references: [...prev.references, ''] }));
-  };
-
-  const updateReference = (index: number, value: string) => {
-    setData(prev => ({
-      ...prev,
-      references: prev.references.map((r, i) => i === index ? value : r)
-    }));
-  };
-
-  const removeReference = (index: number) => {
-    setData(prev => ({ ...prev, references: prev.references.filter((_, i) => i !== index) }));
-  };
-
   const validateAll = () => {
     const newErrors: Record<string, string> = {};
     if (!data.title.trim()) newErrors.title = 'Paper title is required';
     if (!data.abstract.trim()) newErrors.abstract = 'Abstract is required';
-    
-    data.authors.forEach(a => {
-      if (!a.name.trim()) newErrors[`author-${a.id}-name`] = 'Name is required';
-      if (a.email && !validateEmail(a.email)) newErrors[`author-${a.id}-email`] = 'Invalid email';
-    });
-
-    data.sections.forEach(s => {
-      if (!s.title.trim()) newErrors[`section-${s.id}-title`] = 'Title is required';
-    });
-
+    data.authors.forEach(a => { if (!a.name.trim()) newErrors[`author-${a.id}-name`] = 'Name is required'; });
+    data.sections.forEach(s => { if (!s.title.trim()) newErrors[`section-${s.id}-title`] = 'Title is required'; });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleExportAction = (action: () => void) => {
-    if (validateAll()) {
-      action();
-    } else {
-      setSidebarTab('content');
-      alert("Please fix the errors in your form before exporting.");
-    }
+    if (validateAll()) action();
+    else { setSidebarTab('content'); alert("Please fix the errors in your form before exporting."); }
   };
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -224,10 +244,7 @@ const App: React.FC = () => {
     reader.onload = (event) => {
       try {
         const json = JSON.parse(event.target?.result as string);
-        if (json.title && json.authors) {
-          setData(json as PaperData);
-          setErrors({});
-        }
+        if (json.title && json.authors) { setData(json as PaperData); setErrors({}); }
       } catch (err) { alert("Invalid file format."); }
     };
     reader.readAsText(file);
@@ -282,9 +299,9 @@ const App: React.FC = () => {
             </StyleOption>
             <StyleOption label="Base Font" icon={<AlignLeft className="w-3.5 h-3.5" />}>
                <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                  <option value="Times New Roman" className="text-slate-900">Times New Roman</option>
-                  <option value="Arial" className="text-slate-900">Arial</option>
-                  <option value="Helvetica" className="text-slate-900">Helvetica</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Helvetica">Helvetica</option>
                </select>
             </StyleOption>
              <StyleOption label="Margin (inches)" icon={<Square className="w-3.5 h-3.5" />}>
@@ -297,12 +314,9 @@ const App: React.FC = () => {
         {sidebarTab === 'content' && (
           <div className="flex-1 overflow-y-auto p-6 space-y-10 bg-white pb-24">
             {hasErrors && (
-              <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-3 text-red-700 animate-in fade-in slide-in-from-top-2">
+              <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-3 text-red-700">
                 <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider mb-1">Missing Requirements</h4>
-                  <p className="text-xs">Your paper has {Object.keys(errors).length} validation issues that need attention.</p>
-                </div>
+                <p className="text-xs">Your paper has validation issues that need attention.</p>
               </div>
             )}
 
@@ -319,8 +333,7 @@ const App: React.FC = () => {
                     <InputField label="Department" value={author.dept} onChange={v => updateAuthor(author.id, 'dept', v)} />
                     <InputField label="Organization" value={author.org} onChange={v => updateAuthor(author.id, 'org', v)} />
                   </div>
-                  <InputField label="Location (City, Country)" value={author.location} onChange={v => updateAuthor(author.id, 'location', v)} />
-                  <InputField label="Email / ORCID" value={author.email} onChange={v => updateAuthor(author.id, 'email', v)} error={errors[`author-${author.id}-email`]} />
+                  <InputField label="Email" value={author.email} onChange={v => updateAuthor(author.id, 'email', v)} error={errors[`author-${author.id}-email`]} />
                 </EntryWrapper>
               ))}
             </FormSection>
@@ -328,48 +341,64 @@ const App: React.FC = () => {
             <section className="space-y-4">
                <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><BookOpen className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Abstract & Keywords</h2></div>
                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Abstract Content <span className="text-red-500">*</span></label>
-                    <span className={`text-[9px] font-bold ${data.abstract.length > 2000 ? 'text-orange-500' : 'text-slate-400'}`}>{data.abstract.length} chars</span>
-                  </div>
-                  <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className={`w-full px-3 py-2 bg-white border ${errors.abstract ? 'border-red-300 focus:ring-red-500/10' : 'border-slate-200 focus:ring-indigo-500/20'} rounded-md text-sm text-slate-900 h-32 focus:outline-none focus:ring-2 transition-all outline-none`} placeholder="Paste your abstract here..." />
-                  {errors.abstract && <p className="text-[10px] text-red-500 font-medium">{errors.abstract}</p>}
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Abstract Content *</label>
+                  <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" />
                </div>
-               <InputField label="Index Terms (Keywords)" value={data.keywords} onChange={v => updateField('keywords', v)} placeholder="e.g., Artificial Intelligence, Sensors..." />
+               <InputField label="Index Terms (Keywords)" value={data.keywords} onChange={v => updateField('keywords', v)} />
             </section>
 
             <FormSection icon={<Layout className="w-5 h-5 text-indigo-600" />} title="Paper Sections" onAdd={addSection}>
               {data.sections.map((section, idx) => (
                 <EntryWrapper key={section.id} onRemove={() => removeSection(section.id)} onMoveUp={idx > 0 ? () => moveSection(idx, 'up') : undefined} onMoveDown={idx < data.sections.length - 1 ? () => moveSection(idx, 'down') : undefined}>
-                  <div className="flex gap-2 items-end">
+                  <div className="flex gap-2 items-end mb-2">
                     <InputField label="Section Title" value={section.title} onChange={v => updateSection(section.id, 'title', v)} required error={errors[`section-${section.id}-title`]} />
-                    <div className="w-24">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Level</label>
-                      <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="w-full px-2 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500/20">
-                        <option value={1} className="text-slate-900">Heading 1</option>
-                        <option value={2} className="text-slate-900">Heading 2</option>
-                        <option value={3} className="text-slate-900">Heading 3</option>
-                      </select>
-                    </div>
+                    <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="px-2 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 outline-none">
+                      <option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option>
+                    </select>
                   </div>
-                  <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 focus:ring-2 focus:ring-indigo-500/20 outline-none mt-2 transition-all" placeholder="Section content..." />
+                  <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Content..." />
+                  
+                  {/* Attachments UI */}
+                  <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Attachments</span>
+                      <div className="flex gap-2">
+                        <button onClick={() => addFigureToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                          <ImageIcon className="w-3 h-3" /> Figure
+                        </button>
+                        <button onClick={() => addTableToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                          <TableIcon className="w-3 h-3" /> Table
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {section.figures?.map(fig => (
+                      <div key={fig.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                        <ImageUploader imageData={fig.imageData} onUpload={(base64) => updateFigureInSection(section.id, fig.id, 'imageData', base64)} onRemove={() => updateFigureInSection(section.id, fig.id, 'imageData', '')} />
+                        <InputField label="Figure Caption" value={fig.caption} onChange={v => updateFigureInSection(section.id, fig.id, 'caption', v)} placeholder="e.g. System architecture diagram" />
+                      </div>
+                    ))}
+
+                    {section.tables?.map(tab => (
+                      <div key={tab.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                        <TableEditor rows={tab.rows} onChange={(newRows) => updateTableInSection(section.id, tab.id, 'rows', newRows)} />
+                        <InputField label="Table Caption" value={tab.caption} onChange={v => updateTableInSection(section.id, tab.id, 'caption', v)} placeholder="e.g. Comparison of results" />
+                      </div>
+                    ))}
+                  </div>
                 </EntryWrapper>
               ))}
             </FormSection>
 
             <section className="space-y-4">
-               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><Hash className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Acknowledgment & References</h2></div>
+               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><Hash className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Acknowledgments & Refs</h2></div>
+               <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Acknowledgment</label>
-                  <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-20 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all" />
-               </div>
-               <div className="space-y-3">
-                  <div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">References</label><button onClick={addReference} className="text-[10px] font-bold text-indigo-600 uppercase flex items-center gap-1 hover:text-indigo-700 transition-colors"><Plus className="w-3 h-3" /> Add Ref</button></div>
+                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, '']}))} className="text-[10px] text-indigo-600 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
                   {data.references.map((ref, idx) => (
-                    <div key={idx} className="flex gap-2 group">
-                      <textarea value={ref} onChange={e => updateReference(idx, e.target.value)} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-slate-300" placeholder={`[${idx+1}] Reference details (Author, "Title," Journal...)`} />
-                      <button onClick={() => removeReference(idx)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
-                    </div>
+                    <div key={idx} className="flex gap-2"><textarea value={ref} onChange={e => setData(prev => ({...prev, references: prev.references.map((r, i) => i === idx ? e.target.value : r)}))} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder={`[${idx+1}]`} /><button onClick={() => setData(prev => ({...prev, references: prev.references.filter((_, i) => i !== idx)}))} className="text-slate-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button></div>
                   ))}
                </div>
             </section>
@@ -377,33 +406,27 @@ const App: React.FC = () => {
         )}
       </aside>
 
-      <main className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print 
-          ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'} 
-          ${isPreviewOnly ? 'md:w-full' : ''}`}
-      >
-        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 backdrop-blur border border-slate-200 p-1.5 rounded-full shadow-lg z-40 transition-all hover:bg-white">
-          <div className="flex items-center border-r border-slate-200 pr-1 mr-1">
-            <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomOut className="w-4 h-4" /></button>
-            <span className="text-[10px] font-bold text-slate-500 w-10 text-center select-none">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomIn className="w-4 h-4" /></button>
-            <button onClick={() => setZoom(0.8)} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors" title="Default Zoom"><RotateCcw className="w-3.5 h-3.5" /></button>
-          </div>
-          <button onClick={() => setActiveTab(activeTab === 'preview' ? 'split' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 text-slate-600'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
+      <main className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'}`}>
+        {/* Floating Toolbar with Dark Background for High Contrast */}
+        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-white/10 p-1.5 rounded-full shadow-2xl z-40 transition-all">
+          <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 text-white hover:bg-white/10 rounded-full transition-colors"><ZoomOut className="w-4 h-4" /></button>
+          <span className="text-[11px] font-bold text-slate-200 w-12 text-center select-none">{Math.round(zoom * 100)}%</span>
+          <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 text-white hover:bg-white/10 rounded-full transition-colors"><ZoomIn className="w-4 h-4" /></button>
+          <button onClick={() => setZoom(0.8)} className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-all" title="Reset Zoom"><RotateCcw className="w-3.5 h-3.5" /></button>
+          <div className="w-[1px] h-4 bg-white/20 mx-1"></div>
+          <button onClick={() => setActiveTab(activeTab === 'preview' ? 'split' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-indigo-500 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
+            {isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
         </header>
-
-        <div ref={previewContainerRef} className="flex-1 overflow-auto bg-slate-100 scroll-smooth p-4 md:p-12">
-          <div className="mx-auto flex justify-center pt-16 pb-32" style={{ width: `${793 * zoom}px`, minHeight: `${previewHeight * zoom}px` }}>
-            <div ref={previewRef} className="bg-white shadow-2xl origin-top transition-all duration-150" style={{ width: '793px', minWidth: '793px', transform: `scale(${zoom})`, height: 'fit-content' }}>
+        
+        <div ref={previewContainerRef} className="flex-1 overflow-auto p-4 md:p-12 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+          <div className="mx-auto flex justify-center pt-16 pb-32" style={{ width: `${793 * zoom}px` }}>
+            <div ref={previewRef} className="bg-white shadow-2xl origin-top transition-transform duration-200" style={{ width: '793px', transform: `scale(${zoom})`, height: 'fit-content' }}>
               <ResearchPaperPreview data={data} />
             </div>
           </div>
         </div>
       </main>
-
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:hidden flex gap-1 bg-slate-900/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 no-print">
-        <button onClick={() => setActiveTab('edit')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'edit' ? 'bg-white text-slate-900 shadow-lg' : 'text-white hover:bg-white/10'}`}>Edit</button>
-        <button onClick={() => setActiveTab('preview')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'preview' ? 'bg-white text-slate-900 shadow-lg' : 'text-white hover:bg-white/10'}`}>Preview</button>
-      </div>
     </div>
   );
 };

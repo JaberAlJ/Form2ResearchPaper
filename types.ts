@@ -8,11 +8,25 @@ export interface Author {
   email: string;
 }
 
+export interface Figure {
+  id: string;
+  imageData: string;
+  caption: string;
+}
+
+export interface Table {
+  id: string;
+  rows: string[][];
+  caption: string;
+}
+
 export interface ResearchSection {
   id: string;
   title: string;
   content: string;
   level: 1 | 2 | 3;
+  figures?: Figure[];
+  tables?: Table[];
 }
 
 export interface StyleConfig {
