@@ -20,6 +20,11 @@ export interface Table {
   caption: string;
 }
 
+export interface Equation {
+  id: string;
+  latex: string;
+}
+
 export interface ResearchSection {
   id: string;
   title: string;
@@ -28,6 +33,7 @@ export interface ResearchSection {
   figures?: Figure[];
   tables?: Table[];
   bulletPoints?: string[];
+  equations?: Equation[];
 }
 
 export interface StyleConfig {

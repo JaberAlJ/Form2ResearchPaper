@@ -29,10 +29,11 @@ import {
   ShieldAlert,
   Image as ImageIcon,
   Table as TableIcon,
-  List
+  List,
+  Variable
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
-import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table } from './types';
+import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table, Equation } from './types';
 import ResearchPaperPreview from './components/ResearchPaperPreview';
 import { exportToHtml, exportToJson, printToPdf } from './utils/export';
 import { InputField, ImageUploader, TableEditor } from './components/ui/FormFields';
@@ -136,7 +137,7 @@ const App: React.FC = () => {
 
   const addSection = () => {
     const newId = Math.random().toString(36).substr(2, 9);
-    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1, figures: [], tables: [], bulletPoints: [] };
+    const newSection: ResearchSection = { id: newId, title: '', content: '', level: 1, figures: [], tables: [], bulletPoints: [], equations: [] };
     setData(prev => ({ ...prev, sections: [...prev.sections, newSection] }));
     updateError(`section-${newId}-title`, 'Section title is required');
   };
@@ -206,6 +207,35 @@ const App: React.FC = () => {
       sections: prev.sections.map(s => s.id === sectionId ? {
         ...s,
         tables: s.tables?.filter(t => t.id !== tabId)
+      } : s)
+    }));
+  };
+
+  const addEquationToSection = (sectionId: string) => {
+    const eqId = Math.random().toString(36).substr(2, 5);
+    const newEq: Equation = { id: eqId, latex: '' };
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? { ...s, equations: [...(s.equations || []), newEq] } : s)
+    }));
+  };
+
+  const updateEquationInSection = (sectionId: string, eqId: string, field: keyof Equation, value: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        equations: s.equations?.map(e => e.id === eqId ? { ...e, [field]: value } : e)
+      } : s)
+    }));
+  };
+
+  const removeEquationFromSection = (sectionId: string, eqId: string) => {
+    setData(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        equations: s.equations?.filter(e => e.id !== eqId)
       } : s)
     }));
   };
@@ -387,7 +417,7 @@ const App: React.FC = () => {
                       <option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option>
                     </select>
                   </div>
-                  <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Content..." />
+                  <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Content... (supports $...$ for LaTeX)" />
                   
                   {/* Bullet Points Management */}
                   <div className="mt-4 space-y-3">
@@ -406,7 +436,7 @@ const App: React.FC = () => {
                           value={bullet} 
                           onChange={e => updateBulletInSection(section.id, bIdx, e.target.value)} 
                           className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20" 
-                          placeholder="List item..."
+                          placeholder="List item... (supports $...$ for LaTeX)"
                         />
                         <button 
                           onClick={() => removeBulletFromSection(section.id, bIdx)}
@@ -429,6 +459,9 @@ const App: React.FC = () => {
                         <button onClick={() => addTableToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
                           <TableIcon className="w-3 h-3" /> Table
                         </button>
+                        <button onClick={() => addEquationToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                          <Variable className="w-3 h-3" /> Equation
+                        </button>
                       </div>
                     </div>
                     
@@ -445,6 +478,18 @@ const App: React.FC = () => {
                         <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <TableEditor rows={tab.rows} onChange={(newRows) => updateTableInSection(section.id, tab.id, 'rows', newRows)} />
                         <InputField label="Table Caption" value={tab.caption} onChange={v => updateTableInSection(section.id, tab.id, 'caption', v)} placeholder="e.g. Comparison of results" />
+                      </div>
+                    ))}
+
+                    {section.equations?.map(eq => (
+                      <div key={eq.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Equation (LaTeX)</span><button onClick={() => removeEquationFromSection(section.id, eq.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                        <textarea 
+                          value={eq.latex} 
+                          onChange={e => updateEquationInSection(section.id, eq.id, 'latex', e.target.value)} 
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm font-mono text-slate-900 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                          placeholder="e.g. E = mc^2"
+                        />
                       </div>
                     ))}
                   </div>

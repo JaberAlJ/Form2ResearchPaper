@@ -1,3 +1,4 @@
+
 import { PaperData } from '../types';
 
 export const exportToHtml = (data: PaperData) => {
@@ -11,6 +12,10 @@ export const exportToHtml = (data: PaperData) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${data.title} - Research Paper</title>
+  
+  <!-- KaTeX for LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
   <style>
     /* IEEE Basic Resets */
     body { 

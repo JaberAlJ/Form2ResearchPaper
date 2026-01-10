@@ -1,10 +1,50 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { PaperData, ResearchSection } from '../types';
+import katex from 'katex';
 
 interface Props {
   data: PaperData;
 }
+
+const LatexText: React.FC<{ text: string }> = ({ text }) => {
+  const parts = useMemo(() => {
+    if (!text) return [];
+    const regex = /\$([^$]+)\$/g;
+    const result = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        result.push({ type: 'text', content: text.substring(lastIndex, match.index) });
+      }
+      result.push({ type: 'latex', content: match[1] });
+      lastIndex = regex.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      result.push({ type: 'text', content: text.substring(lastIndex) });
+    }
+    return result;
+  }, [text]);
+
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (part.type === 'latex') {
+          try {
+            const html = katex.renderToString(part.content, { throwOnError: false });
+            return <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />;
+          } catch (e) {
+            return <span key={idx} className="text-red-500">${part.content}$</span>;
+          }
+        }
+        return <span key={idx}>{part.content}</span>;
+      })}
+    </>
+  );
+};
 
 const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
   const { title, authors, abstract, keywords, sections, acknowledgment, references, style } = data;
@@ -48,6 +88,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
   // Global counters for numbering
   let figureCounter = 0;
   let tableCounter = 0;
+  let equationCounter = 0;
 
   return (
     <div id="paper-container" className="paper-wrapper">
@@ -90,6 +131,24 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
           margin-bottom: 4pt;
           padding-left: 0.25em;
         }
+
+        .equation-block {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 12pt 0;
+          position: relative;
+          width: 100%;
+        }
+        .equation-render {
+          flex: 1;
+          display: flex;
+          justify-content: center;
+        }
+        .equation-number {
+          margin-left: 10pt;
+          font-size: 10pt;
+        }
         
         /* IEEE Figure & Table Styles */
         .figure-container { margin: 16pt 0; text-align: center; break-inside: avoid; }
@@ -114,7 +173,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
       `}</style>
 
       <div className="paper-header">
-        <h1 className="paper-title">{title}</h1>
+        <h1 className="paper-title"><LatexText text={title} /></h1>
         <div className="author-grid">
           {authors.map((author) => (
             <div key={author.id} className="author-block">
@@ -130,10 +189,10 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
 
       <div className="paper-content">
         <div className="abstract-section">
-          <span className="abstract-label">Abstract—</span>{abstract}
+          <span className="abstract-label">Abstract—</span><LatexText text={abstract} />
         </div>
         <div className="keywords-section">
-          <span className="keywords-label">Keywords—</span>{keywords}
+          <span className="keywords-label">Keywords—</span><LatexText text={keywords} />
         </div>
 
         {sections.map((section) => (
@@ -142,16 +201,33 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
             {section.level === 2 && <h3 className="section-h2">{getHeadingPrefix(section, sections)}{section.title}</h3>}
             {section.level === 3 && <h4 className="section-h3">{getHeadingPrefix(section, sections)}{section.title}</h4>}
             <div className={`section-content ${section.level === 3 ? 'inline' : ''}`}>
-              {section.content}
+              <LatexText text={section.content} />
             </div>
 
             {section.bulletPoints && section.bulletPoints.length > 0 && (
               <ul className="bullet-list">
                 {section.bulletPoints.map((bullet, bIdx) => (
-                  bullet && <li key={bIdx} className="bullet-item">{bullet}</li>
+                  bullet && <li key={bIdx} className="bullet-item"><LatexText text={bullet} /></li>
                 ))}
               </ul>
             )}
+
+            {/* Render Section Equations */}
+            {section.equations?.map(eq => {
+              equationCounter++;
+              let renderedEq = '';
+              try {
+                renderedEq = katex.renderToString(eq.latex, { displayMode: true, throwOnError: false });
+              } catch (e) {
+                renderedEq = `<span class="text-red-500">${eq.latex}</span>`;
+              }
+              return (
+                <div key={eq.id} className="equation-block">
+                  <div className="equation-render" dangerouslySetInnerHTML={{ __html: renderedEq }} />
+                  <div className="equation-number">({equationCounter})</div>
+                </div>
+              );
+            })}
 
             {/* Render Section Figures */}
             {section.figures?.map(fig => {
@@ -159,7 +235,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
               return (
                 <div key={fig.id} className="figure-container">
                   {fig.imageData && <img src={fig.imageData} alt={`Fig. ${figureCounter}`} className="figure-img" />}
-                  <div className="figure-caption">Fig. {figureCounter}. {fig.caption}</div>
+                  <div className="figure-caption">Fig. {figureCounter}. <LatexText text={fig.caption} /></div>
                 </div>
               );
             })}
@@ -170,12 +246,12 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
               return (
                 <div key={tab.id} className="table-container">
                   <div className="table-caption">
-                    TABLE {romanize(tableCounter)}. {tab.caption}
+                    TABLE {romanize(tableCounter)}. <LatexText text={tab.caption} />
                   </div>
                   <table className="ieee-table">
                     <tbody>
                       {tab.rows.map((row, rIdx) => (
-                        <tr key={rIdx}>{row.map((cell, cIdx) => <td key={cIdx}>{cell}</td>)}</tr>
+                        <tr key={rIdx}>{row.map((cell, cIdx) => <td key={cIdx}><LatexText text={cell} /></td>)}</tr>
                       ))}
                     </tbody>
                   </table>
@@ -188,7 +264,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         {acknowledgment && (
           <div className="acknowledgment-section">
              <h2 className="section-h1">Acknowledgment</h2>
-             <div className="section-content">{acknowledgment}</div>
+             <div className="section-content"><LatexText text={acknowledgment} /></div>
           </div>
         )}
 
@@ -196,7 +272,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
           <div className="references-section">
             <h2 className="references-title">References</h2>
             {references.map((ref, idx) => (
-              <div key={idx} className="reference-item">[{idx + 1}] {ref}</div>
+              <div key={idx} className="reference-item">[{idx + 1}] <LatexText text={ref} /></div>
             ))}
           </div>
         )}
