@@ -1,33 +1,45 @@
 
 import React, { useMemo } from 'react';
-import { PaperData, ResearchSection } from '../types';
+import { PaperData, ResearchSection, Reference } from '../types';
 import katex from 'katex';
 
 interface Props {
   data: PaperData;
 }
 
-const LatexText: React.FC<{ text: string }> = ({ text }) => {
+const resolveCitations = (text: string, references: Reference[]) => {
+  if (!text) return text;
+  // Match [cite:ref-id]
+  const regex = /\[cite:([^\]]+)\]/g;
+  return text.replace(regex, (match, refId) => {
+    const index = references.findIndex(r => r.id === refId);
+    return index !== -1 ? `[${index + 1}]` : match;
+  });
+};
+
+const LatexText: React.FC<{ text: string, references?: Reference[] }> = ({ text, references = [] }) => {
+  const processedText = useMemo(() => resolveCitations(text, references), [text, references]);
+
   const parts = useMemo(() => {
-    if (!text) return [];
+    if (!processedText) return [];
     const regex = /\$([^$]+)\$/g;
     const result = [];
     let lastIndex = 0;
     let match;
 
-    while ((match = regex.exec(text)) !== null) {
+    while ((match = regex.exec(processedText)) !== null) {
       if (match.index > lastIndex) {
-        result.push({ type: 'text', content: text.substring(lastIndex, match.index) });
+        result.push({ type: 'text', content: processedText.substring(lastIndex, match.index) });
       }
       result.push({ type: 'latex', content: match[1] });
       lastIndex = regex.lastIndex;
     }
 
-    if (lastIndex < text.length) {
-      result.push({ type: 'text', content: text.substring(lastIndex) });
+    if (lastIndex < processedText.length) {
+      result.push({ type: 'text', content: processedText.substring(lastIndex) });
     }
     return result;
-  }, [text]);
+  }, [processedText]);
 
   return (
     <>
@@ -173,7 +185,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
       `}</style>
 
       <div className="paper-header">
-        <h1 className="paper-title"><LatexText text={title} /></h1>
+        <h1 className="paper-title"><LatexText text={title} references={references} /></h1>
         <div className="author-grid">
           {authors.map((author) => (
             <div key={author.id} className="author-block">
@@ -189,10 +201,10 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
 
       <div className="paper-content">
         <div className="abstract-section">
-          <span className="abstract-label">Abstract—</span><LatexText text={abstract} />
+          <span className="abstract-label">Abstract—</span><LatexText text={abstract} references={references} />
         </div>
         <div className="keywords-section">
-          <span className="keywords-label">Keywords—</span><LatexText text={keywords} />
+          <span className="keywords-label">Keywords—</span><LatexText text={keywords} references={references} />
         </div>
 
         {sections.map((section) => (
@@ -201,13 +213,13 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
             {section.level === 2 && <h3 className="section-h2">{getHeadingPrefix(section, sections)}{section.title}</h3>}
             {section.level === 3 && <h4 className="section-h3">{getHeadingPrefix(section, sections)}{section.title}</h4>}
             <div className={`section-content ${section.level === 3 ? 'inline' : ''}`}>
-              <LatexText text={section.content} />
+              <LatexText text={section.content} references={references} />
             </div>
 
             {section.bulletPoints && section.bulletPoints.length > 0 && (
               <ul className="bullet-list">
                 {section.bulletPoints.map((bullet, bIdx) => (
-                  bullet && <li key={bIdx} className="bullet-item"><LatexText text={bullet} /></li>
+                  bullet && <li key={bIdx} className="bullet-item"><LatexText text={bullet} references={references} /></li>
                 ))}
               </ul>
             )}
@@ -235,7 +247,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
               return (
                 <div key={fig.id} className="figure-container">
                   {fig.imageData && <img src={fig.imageData} alt={`Fig. ${figureCounter}`} className="figure-img" />}
-                  <div className="figure-caption">Fig. {figureCounter}. <LatexText text={fig.caption} /></div>
+                  <div className="figure-caption">Fig. {figureCounter}. <LatexText text={fig.caption} references={references} /></div>
                 </div>
               );
             })}
@@ -246,12 +258,12 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
               return (
                 <div key={tab.id} className="table-container">
                   <div className="table-caption">
-                    TABLE {romanize(tableCounter)}. <LatexText text={tab.caption} />
+                    TABLE {romanize(tableCounter)}. <LatexText text={tab.caption} references={references} />
                   </div>
                   <table className="ieee-table">
                     <tbody>
                       {tab.rows.map((row, rIdx) => (
-                        <tr key={rIdx}>{row.map((cell, cIdx) => <td key={cIdx}><LatexText text={cell} /></td>)}</tr>
+                        <tr key={rIdx}>{row.map((cell, cIdx) => <td key={cIdx}><LatexText text={cell} references={references} /></td>)}</tr>
                       ))}
                     </tbody>
                   </table>
@@ -264,7 +276,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         {acknowledgment && (
           <div className="acknowledgment-section">
              <h2 className="section-h1">Acknowledgment</h2>
-             <div className="section-content"><LatexText text={acknowledgment} /></div>
+             <div className="section-content"><LatexText text={acknowledgment} references={references} /></div>
           </div>
         )}
 
@@ -272,7 +284,7 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
           <div className="references-section">
             <h2 className="references-title">References</h2>
             {references.map((ref, idx) => (
-              <div key={idx} className="reference-item">[{idx + 1}] <LatexText text={ref} /></div>
+              <div key={ref.id} className="reference-item">[{idx + 1}] <LatexText text={ref.text} references={references} /></div>
             ))}
           </div>
         )}

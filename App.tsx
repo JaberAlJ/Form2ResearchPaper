@@ -30,10 +30,11 @@ import {
   Image as ImageIcon,
   Table as TableIcon,
   List,
-  Variable
+  Variable,
+  Bookmark
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
-import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table, Equation } from './types';
+import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table, Equation, Reference } from './types';
 import ResearchPaperPreview from './components/ResearchPaperPreview';
 import { exportToHtml, exportToJson, printToPdf } from './utils/export';
 import { InputField, ImageUploader, TableEditor } from './components/ui/FormFields';
@@ -47,6 +48,8 @@ const App: React.FC = () => {
   const [sidebarTab, setSidebarTab] = useState<'content' | 'styles'>('content');
   const [zoom, setZoom] = useState(0.8);
   const [previewHeight, setPreviewHeight] = useState(1056);
+  const [showCitationPicker, setShowCitationPicker] = useState<string | null>(null); // section ID
+  
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -283,6 +286,15 @@ const App: React.FC = () => {
     }
   };
 
+  const insertCitation = (sectionId: string, refId: string) => {
+    const section = data.sections.find(s => s.id === sectionId);
+    if (!section) return;
+    
+    const citationTag = `[cite:${refId}]`;
+    updateSection(sectionId, 'content', section.content + " " + citationTag);
+    setShowCitationPicker(null);
+  };
+
   const validateAll = () => {
     const newErrors: Record<string, string> = {};
     if (!data.title.trim()) newErrors.title = 'Paper title is required';
@@ -373,7 +385,7 @@ const App: React.FC = () => {
         )}
 
         {sidebarTab === 'content' && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-10 bg-white pb-24">
+          <div className="flex-1 overflow-y-auto p-6 space-y-10 bg-white pb-24 relative">
             {hasErrors && (
               <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-3 text-red-700">
                 <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
@@ -417,8 +429,23 @@ const App: React.FC = () => {
                       <option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option>
                     </select>
                   </div>
-                  <textarea value={section.content} onChange={e => updateSection(section.id, 'content', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Content... (supports $...$ for LaTeX)" />
                   
+                  <div className="relative group/textarea">
+                    <textarea 
+                      value={section.content} 
+                      onChange={e => updateSection(section.id, 'content', e.target.value)} 
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                      placeholder="Content... (supports $...$ for LaTeX)" 
+                    />
+                    <button 
+                      onClick={() => setShowCitationPicker(section.id)}
+                      className="absolute bottom-2 right-2 p-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-500 rounded transition-all opacity-0 group-hover/textarea:opacity-100 flex items-center gap-1 text-[10px] font-bold"
+                      title="Insert Citation"
+                    >
+                      <Bookmark className="w-3 h-3" /> CITE
+                    </button>
+                  </div>
+
                   {/* Bullet Points Management */}
                   <div className="mt-4 space-y-3">
                     <div className="flex items-center justify-between">
@@ -501,12 +528,63 @@ const App: React.FC = () => {
                <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><Hash className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Acknowledgments & Refs</h2></div>
                <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
                <div className="space-y-2">
-                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, '']}))} className="text-[10px] text-indigo-600 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
+                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, { id: Math.random().toString(36).substr(2, 5), text: '' }]}))} className="text-[10px] text-indigo-600 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
                   {data.references.map((ref, idx) => (
-                    <div key={idx} className="flex gap-2"><textarea value={ref} onChange={e => setData(prev => ({...prev, references: prev.references.map((r, i) => i === idx ? e.target.value : r)}))} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder={`[${idx+1}]`} /><button onClick={() => setData(prev => ({...prev, references: prev.references.filter((_, i) => i !== idx)}))} className="text-slate-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button></div>
+                    <div key={ref.id} className="flex gap-2">
+                      <textarea 
+                        value={ref.text} 
+                        onChange={e => setData(prev => ({...prev, references: prev.references.map((r) => r.id === ref.id ? { ...r, text: e.target.value } : r)}))} 
+                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                        placeholder={`[${idx+1}]`} 
+                      />
+                      <button 
+                        onClick={() => setData(prev => ({...prev, references: prev.references.filter((r) => r.id !== ref.id)}))} 
+                        className="text-slate-300 hover:text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   ))}
                </div>
             </section>
+
+            {/* Citation Picker Overlay */}
+            {showCitationPicker && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+                  <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                    <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                      <Bookmark className="w-4 h-4 text-indigo-600" /> Insert Citation
+                    </h3>
+                    <button onClick={() => setShowCitationPicker(null)} className="p-1 hover:bg-slate-200 rounded transition-colors">
+                      <ChevronDown className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="max-h-[60vh] overflow-y-auto p-2 space-y-1">
+                    {data.references.length === 0 ? (
+                      <div className="p-8 text-center text-slate-400">
+                        <Bookmark className="w-8 h-8 mx-auto mb-2 opacity-20" />
+                        <p className="text-sm">No references found. Add some in the References section below.</p>
+                      </div>
+                    ) : (
+                      data.references.map((ref, idx) => (
+                        <button 
+                          key={ref.id} 
+                          onClick={() => insertCitation(showCitationPicker, ref.id)}
+                          className="w-full text-left p-3 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100 flex gap-3 group"
+                        >
+                          <span className="text-xs font-bold text-indigo-400 group-hover:text-indigo-600">[{idx + 1}]</span>
+                          <span className="text-xs text-slate-600 line-clamp-2">{ref.text || "(Empty Reference)"}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                  <div className="p-3 border-t border-slate-100 bg-slate-50 flex justify-end">
+                    <button onClick={() => setShowCitationPicker(null)} className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </aside>

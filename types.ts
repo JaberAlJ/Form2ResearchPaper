@@ -25,6 +25,11 @@ export interface Equation {
   latex: string;
 }
 
+export interface Reference {
+  id: string;
+  text: string;
+}
+
 export interface ResearchSection {
   id: string;
   title: string;
@@ -51,7 +56,7 @@ export interface PaperData {
   keywords: string;
   sections: ResearchSection[];
   acknowledgment: string;
-  references: string[];
+  references: Reference[];
   style: StyleConfig;
 }
 

@@ -27,13 +27,13 @@ export const INITIAL_PAPER_DATA: PaperData = {
     {
       id: 's1',
       title: "Introduction",
-      content: "The rapid emergence of generative artificial intelligence has fundamentally altered the landscape of professional engineering. Tools such as GitHub Copilot and ChatGPT are no longer peripheral; they are becoming integrated into the standard developer workflow. Consequently, academic institutions face the critical challenge of updating curricula to reflect this reality while ensuring that students still master the underlying principles of their field.",
+      content: "The rapid emergence of generative artificial intelligence has fundamentally altered the landscape of professional engineering. Tools such as GitHub Copilot and ChatGPT are no longer peripheral; they are becoming integrated into the standard developer workflow. Consequently, academic institutions face the critical challenge of updating curricula to reflect this reality while ensuring that students still master the underlying principles of their field [cite:r1].",
       level: 1
     },
     {
       id: 's2',
       title: "Literature Review",
-      content: "Previous studies in educational technology have highlighted the 'calculator effect' in mathematics—where automated tools initially caused concern about lost skills but eventually allowed for more complex problem-solving. We posit that LLMs in engineering education will follow a similar trajectory.",
+      content: "Previous studies in educational technology have highlighted the 'calculator effect' in mathematics—where automated tools initially caused concern about lost skills but eventually allowed for more complex problem-solving [cite:r2]. We posit that LLMs in engineering education will follow a similar trajectory [cite:r3].",
       level: 2
     },
     {
@@ -45,9 +45,9 @@ export const INITIAL_PAPER_DATA: PaperData = {
   ],
   acknowledgment: "This work was supported in part by the National Science Foundation under Grant No. EEC-2024-001.",
   references: [
-    "G. Eason, B. Noble, and I. N. Sneddon, \"On certain integrals of Lipschitz-Hankel type involving products of Bessel functions,\" Phil. Trans. Roy. Soc. London, vol. A247, pp. 529–551, April 1955.",
-    "J. Clerk Maxwell, A Treatise on Electricity and Magnetism, 3rd ed., vol. 2. Oxford: Clarendon, 1892, pp.68–73.",
-    "R. Nicole, \"Title of paper with only first word capitalized,\" J. Name Stand. Abbrev., in press."
+    { id: 'r1', text: "G. Eason, B. Noble, and I. N. Sneddon, \"On certain integrals of Lipschitz-Hankel type involving products of Bessel functions,\" Phil. Trans. Roy. Soc. London, vol. A247, pp. 529–551, April 1955." },
+    { id: 'r2', text: "J. Clerk Maxwell, A Treatise on Electricity and Magnetism, 3rd ed., vol. 2. Oxford: Clarendon, 1892, pp.68–73." },
+    { id: 'r3', text: "R. Nicole, \"Title of paper with only first word capitalized,\" J. Name Stand. Abbrev., in press." }
   ],
   style: {
     fontFamily: 'Times New Roman',
