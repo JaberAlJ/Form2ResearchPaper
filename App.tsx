@@ -31,7 +31,8 @@ import {
   Table as TableIcon,
   List,
   Variable,
-  Bookmark
+  Bookmark,
+  Loader2
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
 import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table, Equation, Reference } from './types';
@@ -49,6 +50,7 @@ const App: React.FC = () => {
   const [zoom, setZoom] = useState(0.8);
   const [previewHeight, setPreviewHeight] = useState(1056);
   const [showCitationPicker, setShowCitationPicker] = useState<string | null>(null); // section ID
+  const [isExporting, setIsExporting] = useState(false);
   
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
@@ -306,8 +308,20 @@ const App: React.FC = () => {
   };
 
   const handleExportAction = (action: () => void) => {
-    if (validateAll()) action();
-    else { setSidebarTab('content'); alert("Please fix the errors in your form before exporting."); }
+    if (validateAll()) {
+      setIsExporting(true);
+      // Brief delay to allow UI to reflect state and show feedback
+      setTimeout(() => {
+        try {
+          action();
+        } finally {
+          setIsExporting(false);
+        }
+      }, 500);
+    } else { 
+      setSidebarTab('content'); 
+      alert("Please fix the validation errors in your form before exporting."); 
+    }
   };
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -340,15 +354,24 @@ const App: React.FC = () => {
           </div>
           <div className="flex gap-1 items-center">
             <input type="file" ref={fileInputRef} onChange={handleImportJson} className="hidden" accept=".json" />
-            <button onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Import JSON"><Upload className="w-4 h-4" /></button>
-            <button onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Export JSON"><FileJson className="w-4 h-4" /></button>
+            <button disabled={isExporting} onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" title="Import JSON"><Upload className="w-4 h-4" /></button>
+            <button disabled={isExporting} onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" title="Export JSON"><FileJson className="w-4 h-4" /></button>
             <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
-            <button onClick={() => handleExportAction(() => exportToHtml(data))} className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 border border-indigo-200 rounded-md text-sm font-medium hover:bg-indigo-50 transition-all" title="Export as standalone HTML file">
-              <FileCode className="w-4 h-4" />
-              <span>HTML</span>
+            <button 
+              disabled={isExporting}
+              onClick={() => handleExportAction(() => exportToHtml(data))} 
+              className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 border border-indigo-200 rounded-md text-sm font-medium hover:bg-indigo-50 transition-all disabled:opacity-50" 
+              title="Export as standalone HTML file"
+            >
+              {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode className="w-4 h-4" />}
+              <span>{isExporting ? '...' : 'HTML'}</span>
             </button>
-            <button onClick={() => handleExportAction(() => printToPdf())} className="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-all shadow-sm">
-              PDF
+            <button 
+              disabled={isExporting}
+              onClick={() => handleExportAction(() => printToPdf())} 
+              className="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-all shadow-sm disabled:bg-indigo-400"
+            >
+              {isExporting ? 'Exporting...' : 'PDF'}
             </button>
           </div>
         </header>
