@@ -1,14 +1,14 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { 
-  FileText, 
-  Download, 
-  ChevronUp, 
-  ChevronDown, 
-  Plus, 
-  Trash2, 
-  Layout, 
-  User, 
+import {
+  FileText,
+  Download,
+  ChevronUp,
+  ChevronDown,
+  Plus,
+  Trash2,
+  Layout,
+  User,
   BookOpen,
   FileJson,
   Upload,
@@ -47,14 +47,14 @@ import { StyleOption } from './components/ui/StyleOption';
 const App: React.FC = () => {
   const [data, setData] = useState<PaperData>(INITIAL_PAPER_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'split'>('split');
+  const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [sidebarTab, setSidebarTab] = useState<'content' | 'styles'>('content');
   const [zoom, setZoom] = useState(0.8);
   const [previewHeight, setPreviewHeight] = useState(1056);
   const [showCitationPicker, setShowCitationPicker] = useState<string | null>(null); // section ID
   const [isExporting, setIsExporting] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  
+
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -259,9 +259,9 @@ const App: React.FC = () => {
   const addBulletToSection = (sectionId: string) => {
     setData(prev => ({
       ...prev,
-      sections: prev.sections.map(s => s.id === sectionId ? { 
-        ...s, 
-        bulletPoints: [...(s.bulletPoints || []), ''] 
+      sections: prev.sections.map(s => s.id === sectionId ? {
+        ...s,
+        bulletPoints: [...(s.bulletPoints || []), '']
       } : s)
     }));
   };
@@ -302,7 +302,7 @@ const App: React.FC = () => {
   const insertCitation = (sectionId: string, refId: string) => {
     const section = data.sections.find(s => s.id === sectionId);
     if (!section) return;
-    
+
     const citationTag = `[cite:${refId}]`;
     updateSection(sectionId, 'content', section.content + " " + citationTag);
     setShowCitationPicker(null);
@@ -329,9 +329,9 @@ const App: React.FC = () => {
           setIsExporting(false);
         }
       }, 500);
-    } else { 
-      setSidebarTab('content'); 
-      alert("Please fix the validation errors in your form before exporting."); 
+    } else {
+      setSidebarTab('content');
+      alert("Please fix the validation errors in your form before exporting.");
     }
   };
 
@@ -357,15 +357,15 @@ const App: React.FC = () => {
       <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl z-20 transition-all duration-300 no-print 
         ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}
         ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'}`}>
-        
+
         <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-indigo-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
             <h1 className="font-bold text-slate-800 dark:text-slate-100 tracking-tight">Form2<span className="text-indigo-600">Paper</span></h1>
           </div>
           <div className="flex gap-1 items-center">
-            <button 
-              onClick={() => setIsDarkMode(!isDarkMode)} 
+            <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 mr-1"
               title={isDarkMode ? "Light Mode" : "Dark Mode"}
             >
@@ -375,18 +375,18 @@ const App: React.FC = () => {
             <button disabled={isExporting} onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" title="Import JSON"><Upload className="w-4 h-4" /></button>
             <button disabled={isExporting} onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" title="Export JSON"><FileJson className="w-4 h-4" /></button>
             <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
-            <button 
+            <button
               disabled={isExporting}
-              onClick={() => handleExportAction(() => exportToHtml(data, isDarkMode))} 
-              className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900 rounded-md text-sm font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-all disabled:opacity-50" 
+              onClick={() => handleExportAction(() => exportToHtml(data, isDarkMode))}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900 rounded-md text-sm font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-all disabled:opacity-50"
               title="Export as standalone HTML file"
             >
               {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode className="w-4 h-4" />}
               <span>{isExporting ? '...' : 'HTML'}</span>
             </button>
-            <button 
+            <button
               disabled={isExporting}
-              onClick={() => handleExportAction(() => printToPdf())} 
+              onClick={() => handleExportAction(() => printToPdf())}
               className="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-all shadow-sm disabled:bg-indigo-400"
             >
               {isExporting ? 'Exporting...' : 'PDF'}
@@ -412,13 +412,13 @@ const App: React.FC = () => {
               </div>
             </StyleOption>
             <StyleOption label="Base Font" icon={<AlignLeft className="w-3.5 h-3.5" />}>
-               <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                  <option value="Times New Roman">Times New Roman</option>
-                  <option value="Arial">Arial</option>
-                  <option value="Helvetica">Helvetica</option>
-               </select>
+              <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Arial">Arial</option>
+                <option value="Helvetica">Helvetica</option>
+              </select>
             </StyleOption>
-             <StyleOption label="Margin (inches)" icon={<Square className="w-3.5 h-3.5" />}>
+            <StyleOption label="Margin (inches)" icon={<Square className="w-3.5 h-3.5" />}>
               <input type="range" min="0.5" max="1.5" step="0.05" value={data.style.marginSize} onChange={e => updateStyle('marginSize', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
               <div className="text-center text-xs mt-1 text-slate-600 dark:text-slate-400">{data.style.marginSize} in</div>
             </StyleOption>
@@ -453,12 +453,12 @@ const App: React.FC = () => {
             </FormSection>
 
             <section className="space-y-4">
-               <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Abstract & Keywords</h2></div>
-               <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Abstract Content *</label>
-                  <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" />
-               </div>
-               <InputField label="Index Terms (Keywords)" value={data.keywords} onChange={v => updateField('keywords', v)} />
+              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Abstract & Keywords</h2></div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Abstract Content *</label>
+                <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" />
+              </div>
+              <InputField label="Index Terms (Keywords)" value={data.keywords} onChange={v => updateField('keywords', v)} />
             </section>
 
             <FormSection icon={<Layout className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />} title="Paper Sections" onAdd={addSection}>
@@ -470,15 +470,15 @@ const App: React.FC = () => {
                       <option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option>
                     </select>
                   </div>
-                  
+
                   <div className="relative group/textarea">
-                    <textarea 
-                      value={section.content} 
-                      onChange={e => updateSection(section.id, 'content', e.target.value)} 
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" 
-                      placeholder="Content... (supports $...$ for LaTeX)" 
+                    <textarea
+                      value={section.content}
+                      onChange={e => updateSection(section.id, 'content', e.target.value)}
+                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      placeholder="Content... (supports $...$ for LaTeX)"
                     />
-                    <button 
+                    <button
                       onClick={() => setShowCitationPicker(section.id)}
                       className="absolute bottom-2 right-2 p-1.5 bg-slate-100 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white text-slate-500 dark:text-slate-400 rounded transition-all opacity-0 group-hover/textarea:opacity-100 flex items-center gap-1 text-[10px] font-bold"
                       title="Insert Citation"
@@ -491,7 +491,7 @@ const App: React.FC = () => {
                   <div className="mt-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bullet Points</span>
-                      <button 
+                      <button
                         onClick={() => addBulletToSection(section.id)}
                         className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-bold text-[10px] uppercase transition-colors"
                       >
@@ -500,13 +500,13 @@ const App: React.FC = () => {
                     </div>
                     {section.bulletPoints?.map((bullet, bIdx) => (
                       <div key={bIdx} className="flex gap-2 items-start">
-                        <textarea 
-                          value={bullet} 
-                          onChange={e => updateBulletInSection(section.id, bIdx, e.target.value)} 
-                          className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                        <textarea
+                          value={bullet}
+                          onChange={e => updateBulletInSection(section.id, bIdx, e.target.value)}
+                          className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20"
                           placeholder="List item... (supports $...$ for LaTeX)"
                         />
-                        <button 
+                        <button
                           onClick={() => removeBulletFromSection(section.id, bIdx)}
                           className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-500 transition-colors mt-1"
                         >
@@ -532,7 +532,7 @@ const App: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                    
+
                     {section.figures?.map(fig => (
                       <div key={fig.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
                         <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
@@ -560,10 +560,10 @@ const App: React.FC = () => {
                     {section.equations?.map(eq => (
                       <div key={eq.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
                         <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Equation (LaTeX)</span><button onClick={() => removeEquationFromSection(section.id, eq.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
-                        <textarea 
-                          value={eq.latex} 
-                          onChange={e => updateEquationInSection(section.id, eq.id, 'latex', e.target.value)} 
-                          className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md text-sm font-mono text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                        <textarea
+                          value={eq.latex}
+                          onChange={e => updateEquationInSection(section.id, eq.id, 'latex', e.target.value)}
+                          className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md text-sm font-mono text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20"
                           placeholder="e.g. E = mc^2"
                         />
                       </div>
@@ -574,27 +574,27 @@ const App: React.FC = () => {
             </FormSection>
 
             <section className="space-y-4">
-               <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><Hash className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Acknowledgments & Refs</h2></div>
-               <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
-               <div className="space-y-2">
-                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500 dark:text-slate-400">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, { id: Math.random().toString(36).substr(2, 5), text: '' }]}))} className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
-                  {data.references.map((ref, idx) => (
-                    <div key={ref.id} className="flex gap-2">
-                      <textarea 
-                        value={ref.text} 
-                        onChange={e => setData(prev => ({...prev, references: prev.references.map((r) => r.id === ref.id ? { ...r, text: e.target.value } : r)}))} 
-                        className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" 
-                        placeholder={`[${idx+1}]`} 
-                      />
-                      <button 
-                        onClick={() => setData(prev => ({...prev, references: prev.references.filter((r) => r.id !== ref.id)}))} 
-                        className="text-slate-300 dark:text-slate-600 hover:text-red-500"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-               </div>
+              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><Hash className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Acknowledgments & Refs</h2></div>
+              <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
+              <div className="space-y-2">
+                <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500 dark:text-slate-400">References</label><button onClick={() => setData(prev => ({ ...prev, references: [...prev.references, { id: Math.random().toString(36).substr(2, 5), text: '' }] }))} className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
+                {data.references.map((ref, idx) => (
+                  <div key={ref.id} className="flex gap-2">
+                    <textarea
+                      value={ref.text}
+                      onChange={e => setData(prev => ({ ...prev, references: prev.references.map((r) => r.id === ref.id ? { ...r, text: e.target.value } : r) }))}
+                      className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      placeholder={`[${idx + 1}]`}
+                    />
+                    <button
+                      onClick={() => setData(prev => ({ ...prev, references: prev.references.filter((r) => r.id !== ref.id) }))}
+                      className="text-slate-300 dark:text-slate-600 hover:text-red-500"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </section>
 
             {/* Citation Picker Overlay */}
@@ -617,8 +617,8 @@ const App: React.FC = () => {
                       </div>
                     ) : (
                       data.references.map((ref, idx) => (
-                        <button 
-                          key={ref.id} 
+                        <button
+                          key={ref.id}
                           onClick={() => insertCitation(showCitationPicker, ref.id)}
                           className="w-full text-left p-3 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors border border-transparent hover:border-indigo-100 dark:hover:border-indigo-900/50 flex gap-3 group"
                         >
@@ -646,11 +646,11 @@ const App: React.FC = () => {
           <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 text-white hover:bg-white/10 rounded-full transition-colors"><ZoomIn className="w-4 h-4" /></button>
           <button onClick={() => setZoom(0.8)} className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-all" title="Reset Zoom"><RotateCcw className="w-3.5 h-3.5" /></button>
           <div className="w-[1px] h-4 bg-white/20 mx-1"></div>
-          <button onClick={() => setActiveTab(activeTab === 'preview' ? 'split' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-indigo-500 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
+          <button onClick={() => setActiveTab(activeTab === 'preview' ? 'edit' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-indigo-500 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
             {isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
         </header>
-        
+
         <div ref={previewContainerRef} className="flex-1 overflow-auto p-4 md:p-12 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
           <div className="mx-auto flex justify-center pt-16 pb-32" style={{ width: `${793 * zoom}px` }}>
             <div ref={previewRef} className="bg-white shadow-2xl origin-top transition-transform duration-200" style={{ width: '793px', transform: `scale(${zoom})`, height: 'fit-content' }}>
@@ -659,6 +659,10 @@ const App: React.FC = () => {
           </div>
         </div>
       </main>
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-slate-900/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 no-print">
+        <button onClick={() => setActiveTab('edit')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'edit' ? 'bg-indigo-500 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>Edit</button>
+        <button onClick={() => setActiveTab('preview')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'preview' ? 'bg-indigo-500 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>Preview</button>
+      </div>
     </div>
   );
 };
