@@ -377,7 +377,7 @@ const App: React.FC = () => {
             <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
             <button 
               disabled={isExporting}
-              onClick={() => handleExportAction(() => exportToHtml(data))} 
+              onClick={() => handleExportAction(() => exportToHtml(data, isDarkMode))} 
               className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900 rounded-md text-sm font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-all disabled:opacity-50" 
               title="Export as standalone HTML file"
             >
@@ -546,6 +546,14 @@ const App: React.FC = () => {
                         <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <TableEditor rows={tab.rows} onChange={(newRows) => updateTableInSection(section.id, tab.id, 'rows', newRows)} />
                         <InputField label="Table Caption" value={tab.caption} onChange={v => updateTableInSection(section.id, tab.id, 'caption', v)} placeholder="e.g. Comparison of results" />
+                      </div>
+                    ))}
+
+                    {section.figures?.map(fig => (
+                      <div key={fig.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                        <ImageUploader imageData={fig.imageData} onUpload={(base64) => updateFigureInSection(section.id, fig.id, 'imageData', base64)} onRemove={() => updateFigureInSection(section.id, fig.id, 'imageData', '')} />
+                        <InputField label="Figure Caption" value={fig.caption} onChange={v => updateFigureInSection(section.id, fig.id, 'caption', v)} placeholder="e.g. System architecture diagram" />
                       </div>
                     ))}
 

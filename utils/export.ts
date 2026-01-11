@@ -1,7 +1,7 @@
 
 import { PaperData } from '../types';
 
-export const exportToHtml = (data: PaperData) => {
+export const exportToHtml = (data: PaperData, isDarkMode: boolean) => {
   const container = document.getElementById('paper-container');
   if (!container) return;
 
@@ -21,15 +21,16 @@ export const exportToHtml = (data: PaperData) => {
     body { 
       margin: 0; 
       padding: 0; 
-      background-color: #e2e8f0; 
+      background-color: ${isDarkMode ? '#020617' : '#e2e8f0'}; 
       display: flex; 
       justify-content: center; 
       font-family: 'Times New Roman', Times, serif;
+      transition: background-color 0.3s ease;
     }
 
     #paper-container {
       background: white;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, ${isDarkMode ? '0.5' : '0.1'}), 0 8px 10px -6px rgba(0, 0, 0, ${isDarkMode ? '0.5' : '0.1'});
       margin: 40px auto;
     }
 
