@@ -17,7 +17,7 @@ export const InputField: React.FC<InputFieldProps> = ({
 }) => (
   <div className="space-y-1 w-full relative">
     <div className="flex justify-between items-center">
-      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+      <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {error && <span className="text-[9px] font-bold text-red-500 uppercase tracking-tighter">{error}</span>}
@@ -28,14 +28,14 @@ export const InputField: React.FC<InputFieldProps> = ({
         value={value} 
         onChange={e => onChange(e.target.value)} 
         placeholder={placeholder} 
-        className={`w-full px-3 py-2 bg-white border rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
+        className={`w-full px-3 py-2 bg-white dark:bg-slate-800 border rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 ${
           error 
-            ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-            : 'border-slate-200 focus:ring-blue-500/20 focus:border-blue-500'
+            ? 'border-red-300 dark:border-red-900 focus:ring-red-500/20 focus:border-red-500' 
+            : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500/20 focus:border-blue-500'
         } ${type === 'date' ? 'pr-8' : ''}`} 
       />
       {type === 'date' && (
-        <CalendarDays className="w-4 h-4 text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none group-hover/input:text-blue-400 transition-colors" />
+        <CalendarDays className="w-4 h-4 text-slate-300 dark:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none group-hover/input:text-blue-400 transition-colors" />
       )}
     </div>
   </div>
@@ -60,20 +60,20 @@ export const ImageUploader: React.FC<{
   return (
     <div className="space-y-2">
       {!imageData ? (
-        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
           <div className="flex flex-col items-center justify-center pt-5 pb-6">
-            <Upload className="w-6 h-6 text-slate-400 mb-2" />
-            <p className="text-xs text-slate-500 font-medium">Click to upload figure</p>
+            <Upload className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-2" />
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Click to upload figure</p>
           </div>
           <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
         </label>
       ) : (
-        <div className="relative group rounded-lg overflow-hidden border border-slate-200 shadow-inner">
-          <img src={imageData} alt="Preview" className="w-full h-auto max-h-64 object-contain bg-slate-50" />
+        <div className="relative group rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner">
+          <img src={imageData} alt="Preview" className="w-full h-auto max-h-64 object-contain bg-slate-50 dark:bg-slate-900" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center">
             <button 
               onClick={onRemove}
-              className="p-2 bg-white/90 backdrop-blur text-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg"
+              className="p-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -109,40 +109,40 @@ export const TableEditor: React.FC<{
 
   return (
     <div className="space-y-2 overflow-x-auto pb-2 scrollbar-thin">
-      <table className="w-full border-collapse text-xs bg-white rounded-md overflow-hidden border border-slate-200 shadow-sm">
+      <table className="w-full border-collapse text-xs bg-white dark:bg-slate-800 rounded-md overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm">
         <thead>
-          <tr className="bg-slate-50 border-b border-slate-200">
+          <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
             {rows[0].map((_, cIdx) => (
-              <th key={cIdx} className="p-1 border-r border-slate-200 last:border-r-0 text-center">
+              <th key={cIdx} className="p-1 border-r border-slate-200 dark:border-slate-700 last:border-r-0 text-center">
                 <button 
                   onClick={() => removeCol(cIdx)} 
                   disabled={rows[0].length <= 1}
-                  className={`p-1 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors ${rows[0].length <= 1 ? 'opacity-0 pointer-events-none' : ''}`}
+                  className={`p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/30 text-slate-300 dark:text-slate-600 hover:text-red-500 transition-colors ${rows[0].length <= 1 ? 'opacity-0 pointer-events-none' : ''}`}
                   title="Delete Column"
                 >
                   <Trash2 className="w-3 h-3 mx-auto" />
                 </button>
               </th>
             ))}
-            <th className="w-8 bg-white"></th>
+            <th className="w-8 bg-white dark:bg-slate-800"></th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row, rIdx) => (
-            <tr key={rIdx} className={rIdx === 0 ? "bg-slate-50 border-b border-slate-200" : "border-b border-slate-100 last:border-0"}>
+            <tr key={rIdx} className={rIdx === 0 ? "bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700" : "border-b border-slate-100 dark:border-slate-800 last:border-0"}>
               {row.map((cell, cIdx) => (
-                <td key={cIdx} className="border-r border-slate-200 last:border-r-0 p-0">
+                <td key={cIdx} className="border-r border-slate-200 dark:border-slate-700 last:border-r-0 p-0">
                   <input 
                     type="text" 
                     value={cell} 
                     onChange={e => updateCell(rIdx, cIdx, e.target.value)}
-                    className={`w-full px-3 py-2 outline-none focus:bg-indigo-50/50 transition-colors bg-transparent text-slate-900 placeholder:text-slate-300 ${rIdx === 0 ? 'font-bold' : ''}`}
+                    className={`w-full px-3 py-2 outline-none focus:bg-indigo-50/50 dark:focus:bg-indigo-900/20 transition-colors bg-transparent text-slate-900 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-700 ${rIdx === 0 ? 'font-bold' : ''}`}
                     placeholder={rIdx === 0 ? "Header" : "Data"}
                   />
                 </td>
               ))}
-              <td className="p-1 w-8 text-center bg-white border-l border-slate-100">
-                <button onClick={() => removeRow(rIdx)} className="text-slate-300 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50">
+              <td className="p-1 w-8 text-center bg-white dark:bg-slate-800 border-l border-slate-100 dark:border-slate-700">
+                <button onClick={() => removeRow(rIdx)} className="text-slate-300 dark:text-slate-600 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </td>
@@ -151,10 +151,10 @@ export const TableEditor: React.FC<{
         </tbody>
       </table>
       <div className="flex gap-4 px-1 pt-1">
-        <button onClick={addRow} className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 uppercase hover:underline tracking-tight">
+        <button onClick={addRow} className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase hover:underline tracking-tight">
           <Plus className="w-3 h-3" /> ADD ROW
         </button>
-        <button onClick={addCol} className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 uppercase hover:underline tracking-tight">
+        <button onClick={addCol} className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase hover:underline tracking-tight">
           <Plus className="w-3 h-3" /> ADD COLUMN
         </button>
       </div>

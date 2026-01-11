@@ -32,7 +32,9 @@ import {
   List,
   Variable,
   Bookmark,
-  Loader2
+  Loader2,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { INITIAL_PAPER_DATA } from './constants';
 import { PaperData, Author, ResearchSection, StyleConfig, Figure, Table, Equation, Reference } from './types';
@@ -51,10 +53,19 @@ const App: React.FC = () => {
   const [previewHeight, setPreviewHeight] = useState(1056);
   const [showCitationPicker, setShowCitationPicker] = useState<string | null>(null); // section ID
   const [isExporting, setIsExporting] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -342,25 +353,32 @@ const App: React.FC = () => {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50">
-      <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 bg-white shadow-xl z-20 transition-all duration-300 no-print 
+    <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+      <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl z-20 transition-all duration-300 no-print 
         ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}
         ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'}`}>
         
-        <header className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-30">
+        <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-indigo-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
-            <h1 className="font-bold text-slate-800 tracking-tight">Form2<span className="text-indigo-600">Paper</span></h1>
+            <h1 className="font-bold text-slate-800 dark:text-slate-100 tracking-tight">Form2<span className="text-indigo-600">Paper</span></h1>
           </div>
           <div className="flex gap-1 items-center">
+            <button 
+              onClick={() => setIsDarkMode(!isDarkMode)} 
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 mr-1"
+              title={isDarkMode ? "Light Mode" : "Dark Mode"}
+            >
+              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <input type="file" ref={fileInputRef} onChange={handleImportJson} className="hidden" accept=".json" />
-            <button disabled={isExporting} onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" title="Import JSON"><Upload className="w-4 h-4" /></button>
-            <button disabled={isExporting} onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" title="Export JSON"><FileJson className="w-4 h-4" /></button>
-            <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
+            <button disabled={isExporting} onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" title="Import JSON"><Upload className="w-4 h-4" /></button>
+            <button disabled={isExporting} onClick={() => exportToJson(data)} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" title="Export JSON"><FileJson className="w-4 h-4" /></button>
+            <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
             <button 
               disabled={isExporting}
               onClick={() => handleExportAction(() => exportToHtml(data))} 
-              className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 border border-indigo-200 rounded-md text-sm font-medium hover:bg-indigo-50 transition-all disabled:opacity-50" 
+              className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900 rounded-md text-sm font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-all disabled:opacity-50" 
               title="Export as standalone HTML file"
             >
               {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCode className="w-4 h-4" />}
@@ -376,52 +394,52 @@ const App: React.FC = () => {
           </div>
         </header>
 
-        <div className="flex bg-slate-50 border-b border-slate-200 shrink-0 p-1">
-          <button onClick={() => setSidebarTab('content')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'content' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+        <div className="flex bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 shrink-0 p-1">
+          <button onClick={() => setSidebarTab('content')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'content' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}>
             <PenLine className="w-3.5 h-3.5" />
             Content
             {hasErrors && <span className="w-2 h-2 rounded-full bg-red-500 ml-1"></span>}
           </button>
-          <button onClick={() => setSidebarTab('styles')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'styles' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Palette className="w-3.5 h-3.5" />Formatting</button>
+          <button onClick={() => setSidebarTab('styles')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'styles' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}><Palette className="w-3.5 h-3.5" />Formatting</button>
         </div>
 
         {sidebarTab === 'styles' && (
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 space-y-8">
+          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 dark:bg-slate-900/30 space-y-8">
             <StyleOption label="Layout Structure" icon={<Columns className="w-3.5 h-3.5" />}>
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => updateStyle('columnLayout', '1-column')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.columnLayout === '1-column' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>1 COLUMN</button>
-                <button onClick={() => updateStyle('columnLayout', '2-column')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.columnLayout === '2-column' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>2 COLUMNS (IEEE)</button>
+                <button onClick={() => updateStyle('columnLayout', '1-column')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.columnLayout === '1-column' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>1 COLUMN</button>
+                <button onClick={() => updateStyle('columnLayout', '2-column')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.columnLayout === '2-column' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>2 COLUMNS (IEEE)</button>
               </div>
             </StyleOption>
             <StyleOption label="Base Font" icon={<AlignLeft className="w-3.5 h-3.5" />}>
-               <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+               <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                   <option value="Times New Roman">Times New Roman</option>
                   <option value="Arial">Arial</option>
                   <option value="Helvetica">Helvetica</option>
                </select>
             </StyleOption>
              <StyleOption label="Margin (inches)" icon={<Square className="w-3.5 h-3.5" />}>
-              <input type="range" min="0.5" max="1.5" step="0.05" value={data.style.marginSize} onChange={e => updateStyle('marginSize', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
-              <div className="text-center text-xs mt-1 text-slate-600">{data.style.marginSize} in</div>
+              <input type="range" min="0.5" max="1.5" step="0.05" value={data.style.marginSize} onChange={e => updateStyle('marginSize', parseFloat(e.target.value))} className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+              <div className="text-center text-xs mt-1 text-slate-600 dark:text-slate-400">{data.style.marginSize} in</div>
             </StyleOption>
           </div>
         )}
 
         {sidebarTab === 'content' && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-10 bg-white pb-24 relative">
+          <div className="flex-1 overflow-y-auto p-6 space-y-10 bg-white dark:bg-slate-900 pb-24 relative">
             {hasErrors && (
-              <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-3 text-red-700">
+              <div className="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50 rounded-lg p-3 flex items-start gap-3 text-red-700 dark:text-red-400">
                 <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
                 <p className="text-xs">Your paper has validation issues that need attention.</p>
               </div>
             )}
 
             <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><FileText className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Paper Header</h2></div>
+              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Paper Header</h2></div>
               <InputField label="Paper Title" value={data.title} onChange={v => updateField('title', v)} placeholder="Enter paper title..." required error={errors.title} />
             </section>
 
-            <FormSection icon={<User className="w-5 h-5 text-indigo-600" />} title="Authors" onAdd={addAuthor}>
+            <FormSection icon={<User className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />} title="Authors" onAdd={addAuthor}>
               {data.authors.map((author, idx) => (
                 <EntryWrapper key={author.id} onRemove={() => removeAuthor(author.id)} onMoveUp={idx > 0 ? () => moveAuthor(idx, 'up') : undefined} onMoveDown={idx < data.authors.length - 1 ? () => moveAuthor(idx, 'down') : undefined}>
                   <InputField label="Name" value={author.name} onChange={v => updateAuthor(author.id, 'name', v)} required error={errors[`author-${author.id}-name`]} />
@@ -435,20 +453,20 @@ const App: React.FC = () => {
             </FormSection>
 
             <section className="space-y-4">
-               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><BookOpen className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Abstract & Keywords</h2></div>
+               <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Abstract & Keywords</h2></div>
                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Abstract Content *</label>
-                  <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                  <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Abstract Content *</label>
+                  <textarea value={data.abstract} onChange={e => updateField('abstract', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" />
                </div>
                <InputField label="Index Terms (Keywords)" value={data.keywords} onChange={v => updateField('keywords', v)} />
             </section>
 
-            <FormSection icon={<Layout className="w-5 h-5 text-indigo-600" />} title="Paper Sections" onAdd={addSection}>
+            <FormSection icon={<Layout className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />} title="Paper Sections" onAdd={addSection}>
               {data.sections.map((section, idx) => (
                 <EntryWrapper key={section.id} onRemove={() => removeSection(section.id)} onMoveUp={idx > 0 ? () => moveSection(idx, 'up') : undefined} onMoveDown={idx < data.sections.length - 1 ? () => moveSection(idx, 'down') : undefined}>
                   <div className="flex gap-2 items-end mb-2">
                     <InputField label="Section Title" value={section.title} onChange={v => updateSection(section.id, 'title', v)} required error={errors[`section-${section.id}-title`]} />
-                    <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="px-2 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 outline-none">
+                    <select value={section.level} onChange={e => updateSection(section.id, 'level', parseInt(e.target.value))} className="px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 outline-none">
                       <option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option>
                     </select>
                   </div>
@@ -457,12 +475,12 @@ const App: React.FC = () => {
                     <textarea 
                       value={section.content} 
                       onChange={e => updateSection(section.id, 'content', e.target.value)} 
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-32 outline-none focus:ring-2 focus:ring-indigo-500/20" 
                       placeholder="Content... (supports $...$ for LaTeX)" 
                     />
                     <button 
                       onClick={() => setShowCitationPicker(section.id)}
-                      className="absolute bottom-2 right-2 p-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-500 rounded transition-all opacity-0 group-hover/textarea:opacity-100 flex items-center gap-1 text-[10px] font-bold"
+                      className="absolute bottom-2 right-2 p-1.5 bg-slate-100 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white text-slate-500 dark:text-slate-400 rounded transition-all opacity-0 group-hover/textarea:opacity-100 flex items-center gap-1 text-[10px] font-bold"
                       title="Insert Citation"
                     >
                       <Bookmark className="w-3 h-3" /> CITE
@@ -472,10 +490,10 @@ const App: React.FC = () => {
                   {/* Bullet Points Management */}
                   <div className="mt-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bullet Points</span>
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bullet Points</span>
                       <button 
                         onClick={() => addBulletToSection(section.id)}
-                        className="flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 font-bold text-[10px] uppercase transition-colors"
+                        className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-bold text-[10px] uppercase transition-colors"
                       >
                         <Plus className="w-3 h-3" /> Add Bullet
                       </button>
@@ -485,12 +503,12 @@ const App: React.FC = () => {
                         <textarea 
                           value={bullet} 
                           onChange={e => updateBulletInSection(section.id, bIdx, e.target.value)} 
-                          className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                          className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 min-h-[40px] outline-none focus:ring-2 focus:ring-indigo-500/20" 
                           placeholder="List item... (supports $...$ for LaTeX)"
                         />
                         <button 
                           onClick={() => removeBulletFromSection(section.id, bIdx)}
-                          className="p-2 text-slate-300 hover:text-red-500 transition-colors mt-1"
+                          className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-500 transition-colors mt-1"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -499,45 +517,45 @@ const App: React.FC = () => {
                   </div>
 
                   {/* Attachments UI */}
-                  <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
+                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Attachments</span>
+                      <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Attachments</span>
                       <div className="flex gap-2">
-                        <button onClick={() => addFigureToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                        <button onClick={() => addFigureToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 px-2 py-1 rounded">
                           <ImageIcon className="w-3 h-3" /> Figure
                         </button>
-                        <button onClick={() => addTableToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                        <button onClick={() => addTableToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 px-2 py-1 rounded">
                           <TableIcon className="w-3 h-3" /> Table
                         </button>
-                        <button onClick={() => addEquationToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                        <button onClick={() => addEquationToSection(section.id)} className="flex items-center gap-1 text-[9px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 px-2 py-1 rounded">
                           <Variable className="w-3 h-3" /> Equation
                         </button>
                       </div>
                     </div>
                     
                     {section.figures?.map(fig => (
-                      <div key={fig.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                      <div key={fig.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <ImageUploader imageData={fig.imageData} onUpload={(base64) => updateFigureInSection(section.id, fig.id, 'imageData', base64)} onRemove={() => updateFigureInSection(section.id, fig.id, 'imageData', '')} />
                         <InputField label="Figure Caption" value={fig.caption} onChange={v => updateFigureInSection(section.id, fig.id, 'caption', v)} placeholder="e.g. System architecture diagram" />
                       </div>
                     ))}
 
                     {section.tables?.map(tab => (
-                      <div key={tab.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                      <div key={tab.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <TableEditor rows={tab.rows} onChange={(newRows) => updateTableInSection(section.id, tab.id, 'rows', newRows)} />
                         <InputField label="Table Caption" value={tab.caption} onChange={v => updateTableInSection(section.id, tab.id, 'caption', v)} placeholder="e.g. Comparison of results" />
                       </div>
                     ))}
 
                     {section.equations?.map(eq => (
-                      <div key={eq.id} className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 uppercase">Equation (LaTeX)</span><button onClick={() => removeEquationFromSection(section.id, eq.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
+                      <div key={eq.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Equation (LaTeX)</span><button onClick={() => removeEquationFromSection(section.id, eq.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <textarea 
                           value={eq.latex} 
                           onChange={e => updateEquationInSection(section.id, eq.id, 'latex', e.target.value)} 
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm font-mono text-slate-900 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                          className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md text-sm font-mono text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" 
                           placeholder="e.g. E = mc^2"
                         />
                       </div>
@@ -548,21 +566,21 @@ const App: React.FC = () => {
             </FormSection>
 
             <section className="space-y-4">
-               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><Hash className="w-5 h-5 text-indigo-600" /><h2 className="font-bold text-slate-800">Acknowledgments & Refs</h2></div>
-               <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
+               <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2"><Hash className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /><h2 className="font-bold text-slate-800 dark:text-slate-100">Acknowledgments & Refs</h2></div>
+               <textarea value={data.acknowledgment} onChange={e => updateField('acknowledgment', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-20 outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="Acknowledgment..." />
                <div className="space-y-2">
-                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, { id: Math.random().toString(36).substr(2, 5), text: '' }]}))} className="text-[10px] text-indigo-600 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
+                  <div className="flex justify-between items-center"><label className="text-[10px] font-bold text-slate-500 dark:text-slate-400">References</label><button onClick={() => setData(prev => ({...prev, references: [...prev.references, { id: Math.random().toString(36).substr(2, 5), text: '' }]}))} className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold uppercase"><Plus className="w-3 h-3 inline" /> Add</button></div>
                   {data.references.map((ref, idx) => (
                     <div key={ref.id} className="flex gap-2">
                       <textarea 
                         value={ref.text} 
                         onChange={e => setData(prev => ({...prev, references: prev.references.map((r) => r.id === ref.id ? { ...r, text: e.target.value } : r)}))} 
-                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                        className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 h-16 outline-none focus:ring-2 focus:ring-indigo-500/20" 
                         placeholder={`[${idx+1}]`} 
                       />
                       <button 
                         onClick={() => setData(prev => ({...prev, references: prev.references.filter((r) => r.id !== ref.id)}))} 
-                        className="text-slate-300 hover:text-red-500"
+                        className="text-slate-300 dark:text-slate-600 hover:text-red-500"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -574,18 +592,18 @@ const App: React.FC = () => {
             {/* Citation Picker Overlay */}
             {showCitationPicker && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden border border-slate-200">
-                  <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                      <Bookmark className="w-4 h-4 text-indigo-600" /> Insert Citation
+                <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+                  <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                      <Bookmark className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Insert Citation
                     </h3>
-                    <button onClick={() => setShowCitationPicker(null)} className="p-1 hover:bg-slate-200 rounded transition-colors">
+                    <button onClick={() => setShowCitationPicker(null)} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors text-slate-500 dark:text-slate-400">
                       <ChevronDown className="w-5 h-5" />
                     </button>
                   </div>
                   <div className="max-h-[60vh] overflow-y-auto p-2 space-y-1">
                     {data.references.length === 0 ? (
-                      <div className="p-8 text-center text-slate-400">
+                      <div className="p-8 text-center text-slate-400 dark:text-slate-600">
                         <Bookmark className="w-8 h-8 mx-auto mb-2 opacity-20" />
                         <p className="text-sm">No references found. Add some in the References section below.</p>
                       </div>
@@ -594,16 +612,16 @@ const App: React.FC = () => {
                         <button 
                           key={ref.id} 
                           onClick={() => insertCitation(showCitationPicker, ref.id)}
-                          className="w-full text-left p-3 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100 flex gap-3 group"
+                          className="w-full text-left p-3 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors border border-transparent hover:border-indigo-100 dark:hover:border-indigo-900/50 flex gap-3 group"
                         >
-                          <span className="text-xs font-bold text-indigo-400 group-hover:text-indigo-600">[{idx + 1}]</span>
-                          <span className="text-xs text-slate-600 line-clamp-2">{ref.text || "(Empty Reference)"}</span>
+                          <span className="text-xs font-bold text-indigo-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300">[{idx + 1}]</span>
+                          <span className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{ref.text || "(Empty Reference)"}</span>
                         </button>
                       ))
                     )}
                   </div>
-                  <div className="p-3 border-t border-slate-100 bg-slate-50 flex justify-end">
-                    <button onClick={() => setShowCitationPicker(null)} className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">Cancel</button>
+                  <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-end">
+                    <button onClick={() => setShowCitationPicker(null)} className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Cancel</button>
                   </div>
                 </div>
               </div>
@@ -612,9 +630,9 @@ const App: React.FC = () => {
         )}
       </aside>
 
-      <main className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'}`}>
+      <main className={`flex-1 overflow-hidden bg-slate-100 dark:bg-slate-950 flex flex-col relative no-print ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'}`}>
         {/* Floating Toolbar with Dark Background for High Contrast */}
-        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-white/10 p-1.5 rounded-full shadow-2xl z-40 transition-all">
+        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900/90 dark:bg-slate-800/90 backdrop-blur-md border border-white/10 p-1.5 rounded-full shadow-2xl z-40 transition-all">
           <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 text-white hover:bg-white/10 rounded-full transition-colors"><ZoomOut className="w-4 h-4" /></button>
           <span className="text-[11px] font-bold text-slate-200 w-12 text-center select-none">{Math.round(zoom * 100)}%</span>
           <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 text-white hover:bg-white/10 rounded-full transition-colors"><ZoomIn className="w-4 h-4" /></button>
