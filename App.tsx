@@ -447,7 +447,8 @@ const App: React.FC = () => {
                     <InputField label="Department" value={author.dept} onChange={v => updateAuthor(author.id, 'dept', v)} />
                     <InputField label="Organization" value={author.org} onChange={v => updateAuthor(author.id, 'org', v)} />
                   </div>
-                  <InputField label="Email" value={author.email} onChange={v => updateAuthor(author.id, 'email', v)} error={errors[`author-${author.id}-email`]} />
+                  <InputField label="Location (City, Country)" value={author.location} onChange={v => updateAuthor(author.id, 'location', v)} />
+                  <InputField label="Email / ORCID" value={author.email} onChange={v => updateAuthor(author.id, 'email', v)} error={errors[`author-${author.id}-email`]} />
                 </EntryWrapper>
               ))}
             </FormSection>
