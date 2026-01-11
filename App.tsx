@@ -354,9 +354,9 @@ const App: React.FC = () => {
 
   return (
     <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-      <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl z-20 transition-all duration-300 no-print 
-        ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}
-        ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'}`}>
+      <aside className={`
+        fixed inset-y-0 left-0 z-40 w-full md:relative md:flex md:flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
+      `}>
 
         <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
@@ -546,14 +546,6 @@ const App: React.FC = () => {
                         <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Table</span><button onClick={() => removeTableFromSection(section.id, tab.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
                         <TableEditor rows={tab.rows} onChange={(newRows) => updateTableInSection(section.id, tab.id, 'rows', newRows)} />
                         <InputField label="Table Caption" value={tab.caption} onChange={v => updateTableInSection(section.id, tab.id, 'caption', v)} placeholder="e.g. Comparison of results" />
-                      </div>
-                    ))}
-
-                    {section.figures?.map(fig => (
-                      <div key={fig.id} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
-                        <div className="flex items-center justify-between"><span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Figure</span><button onClick={() => removeFigureFromSection(section.id, fig.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500"><Trash2 className="w-3 h-3" /></button></div>
-                        <ImageUploader imageData={fig.imageData} onUpload={(base64) => updateFigureInSection(section.id, fig.id, 'imageData', base64)} onRemove={() => updateFigureInSection(section.id, fig.id, 'imageData', '')} />
-                        <InputField label="Figure Caption" value={fig.caption} onChange={v => updateFigureInSection(section.id, fig.id, 'caption', v)} placeholder="e.g. System architecture diagram" />
                       </div>
                     ))}
 
