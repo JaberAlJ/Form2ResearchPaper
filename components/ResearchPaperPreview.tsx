@@ -240,9 +240,8 @@ const ResearchPaperPreview: React.FC<Props> = ({ data }) => {
         
         @media print {
           @page { size: A4; margin: 0; }
-          .paper-wrapper { padding: ${style.marginSize}in !important; box-shadow: none !important; margin: 0 !important; width: 210mm !important; background: white !important; }
+          .paper-wrapper { padding: 0 ${style.marginSize}in !important; box-shadow: none !important; margin: 0 !important; width: 210mm !important; background: white !important; }
           .page-guide { display: none !important; }
-          .paper-content { column-fill: auto; } /* Better handling of breaks in print */
         }
       `}</style>
 
